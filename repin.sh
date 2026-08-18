@@ -44,7 +44,7 @@ build() {
 }
 
 echo "==> Harvest build (LENIENT_PINS=1) → quex213/pack:$version"
-build --build-arg LENIENT_PINS=1 "$@" -t "quex213/pack:$version" 2>&1 | tee "$log"
+build --no-cache --build-arg LENIENT_PINS=1 "$@" -t "quex213/pack:$version" 2>&1 | tee "$log"
 
 # sha256sum output lines may carry a builder prefix (docker buildx plain
 # progress); match the "<64 hex>  <path>" pair anywhere in the line and take
@@ -74,7 +74,7 @@ pin EFI_STUB_SHA256         "systemd/boot/efi/linuxx64.efi.stub"
 
 echo ""
 echo "==> Strict verification build (pins must hold)"
-build "$@" -t "quex213/pack:$version"
+build --no-cache "$@" -t "quex213/pack:$version"
 
 echo ""
 echo "==> Pins recorded and verified for quex213/pack:$version"

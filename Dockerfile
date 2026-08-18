@@ -69,11 +69,13 @@ COPY src/linux /tmp/linux-config
 ARG LINUX_VERSION=6.12.45
 ARG LINUX_TAR_XZ_SHA256=8f95a8549cfbdfb89c1181a1f55a971f04dfcd629508a2ed70b777ab92f9db3e
 ADD --checksum=sha256:$LINUX_TAR_XZ_SHA256 https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${LINUX_VERSION}.tar.xz /tmp/linux/linux.tar.xz
-ARG LINUX_BZIMAGE_SHA256=ae9a78bfe0508344791ca37c919d64aaa05836b81ff15df0c59b677bd02108b9
+ARG LINUX_BZIMAGE_SHA256=4b431eec7203d002986ca720fdb0c624a53e9f07e4c92b82777600997cd47ec0
 RUN <<EOF
 cd /tmp/linux
 tar -x -f linux.tar.xz
 cd linux-${LINUX_VERSION}
+git apply --check /tmp/linux-config/tdx-dma-coherent-pool.patch
+git apply /tmp/linux-config/tdx-dma-coherent-pool.patch
 cp /tmp/linux-config/kernel.config .config
 export KBUILD_BUILD_VERSION=1
 export KBUILD_BUILD_USER=quex

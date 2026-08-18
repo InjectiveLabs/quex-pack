@@ -1,0 +1,12 @@
+diff --git a/arch/x86/Kconfig b/arch/x86/Kconfig
+index 80a98c19a220..de549fc49ee8 100644
+--- a/arch/x86/Kconfig
++++ b/arch/x86/Kconfig
+@@ -896,6 +896,7 @@ config INTEL_TDX_GUEST
+ 	depends on EFI_STUB
+ 	depends on PARAVIRT
+ 	select ARCH_HAS_CC_PLATFORM
++	select DMA_COHERENT_POOL
+ 	select X86_MEM_ENCRYPT
+ 	select X86_MCE
+ 	select UNACCEPTED_MEMORY
