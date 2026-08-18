@@ -9,6 +9,7 @@ if [ "$#" -ne 1 ]; then
 fi
 
 IMAGE_SRC=$1
+QUEX_NOFILE_LIMIT=${QUEX_NOFILE_LIMIT:-120000}
 
 work=/tmp/work
 oci_layout=$work/oci
@@ -19,7 +20,7 @@ mkdir -p "$work" "$bundle"
 skopeo copy "$IMAGE_SRC" "oci:$oci_layout:latest"
 umoci unpack --image "$oci_layout:latest" "$bundle"
 
-jq '
+jq --argjson nofile_limit "$QUEX_NOFILE_LIMIT" '
     .process                          = (.process                          // {})
   | .process.env                      = (.process.env                      // [])
   | .mounts                           = (.mounts                           // [])
@@ -29,6 +30,12 @@ jq '
   | .linux.resources                  = (.linux.resources                  // {})
   | .linux.resources.devices          = (.linux.resources.devices          // [])
   | .process.terminal = false
+  | .process.rlimits = ((.process.rlimits // []
+      | map(select(.type != "RLIMIT_NOFILE"))) + [{
+        "type": "RLIMIT_NOFILE",
+        "hard": $nofile_limit,
+        "soft": $nofile_limit
+      }])
   | if (any(.process.env[]?; startswith("TD_SECRET_KEY=")) | not)
       then .process.env += ["TD_SECRET_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]
       else .

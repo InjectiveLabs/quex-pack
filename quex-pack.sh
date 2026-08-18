@@ -10,6 +10,7 @@ default_workload_destination="initramfs"
 default_output_path="ukernel.efi"
 default_output_disk_path="disk.img"
 default_key_request_mask="04030000c70000"
+default_nofile_limit="120000"
 
 usage() {
   cat <<EOF
@@ -39,6 +40,7 @@ Options:
   --kernel-cmdline CMD        override kernel command-line parameters (default: $default_kernel_cmdline_release or $default_kernel_cmdline_debug if --debug specified)
   --init-args INIT_ARGS       add extra arguments to init (see "Init arguments" section)
   --key-request-mask HEX      use HEX as the mask over TD Report for secret key derivation (default: $default_key_request_mask)
+  --nofile-limit LIMIT        set the workload soft and hard RLIMIT_NOFILE (default: $default_nofile_limit)
   --vault-mrenclave HEX       override Quex Vault enclave identity
   --builder-image IMAGE       use Docker IMAGE as UKI builder image (default: $default_builder_image)
   --debug                     use non-minimal Linux kernel build to allow debug output to the console
@@ -86,6 +88,7 @@ output_disk_path=$default_output_disk_path
 output_rootfs_path=""
 output_kernel_path=""
 key_request_mask=$default_key_request_mask
+nofile_limit=$default_nofile_limit
 vault_mrenclave="231c8240fb43d8ee81a813a3a3fb05e3b9f1ae9064fe4d8629cf691a58d74112"
 
 while true; do
@@ -133,6 +136,16 @@ while true; do
     ;;
   --key-request-mask)
     key_request_mask=$2
+    shift 2
+    ;;
+  --nofile-limit)
+    case $2 in
+      ''|*[!0-9]*|0)
+        echo "Invalid value for --nofile-limit: $2" >&2
+        exit 1
+        ;;
+    esac
+    nofile_limit=$2
     shift 2
     ;;
   --vault-mrenclave)
@@ -251,6 +264,7 @@ docker run --rm \
   -e "QUEX_KERNEL_PATH=$kernel_path" \
   -e "QUEX_EXTRA_INIT_ARGS=$extra_init_args" \
   -e "QUEX_KEY_REQUEST_MASK=$key_request_mask" \
+  -e "QUEX_NOFILE_LIMIT=$nofile_limit" \
   -e "QUEX_VAULT_MRENCLAVE=$vault_mrenclave" \
   -e "QUEX_WORKLOAD_DESTINATION=$workload_destination" \
   "$builder_image" \
