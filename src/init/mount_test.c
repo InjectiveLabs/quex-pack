@@ -18,6 +18,7 @@ static void test_parse_mount_spec_basic_ok(void) {
 
 	unsigned long expected_flags = MS_RDONLY | MS_NOEXEC | MS_NOSUID;
 	must(spec.flags == expected_flags, "flags must be RDONLY | NOEXEC | NOSUID");
+	must(spec.data == NULL, "mount data must be empty when all options are flags");
 }
 
 static void test_parse_mount_spec_rw_and_flags(void) {
@@ -30,6 +31,7 @@ static void test_parse_mount_spec_rw_and_flags(void) {
 
 	unsigned long expected_flags = MS_RELATIME | MS_NODEV;
 	must(spec.flags == expected_flags, "flags must be RELATIME | NODEV");
+	must(spec.data == NULL, "mount data must be empty when all options are flags");
 }
 
 static void test_parse_mount_spec_no_options(void) {
@@ -38,14 +40,18 @@ static void test_parse_mount_spec_no_options(void) {
 
 	must(parse_mount_spec(valid, &spec) == 0, "parse_mount_spec (no options) must succeed");
 	must(spec.flags == 0, "flags must be 0 when no options are provided");
+	must(spec.data == NULL, "mount data must be empty when no options are provided");
 }
 
-static void test_parse_mount_spec_unknown_option_ignored(void) {
-	char valid[] = "s:t:ext4:florb,ro";
+static void test_parse_mount_spec_preserves_filesystem_data(void) {
+	char valid[] = "tmpfs:/mnt/storage:tmpfs:nosuid,size=70%,mode=0755,nodev";
 	struct mount_spec spec = {0};
 
 	must(parse_mount_spec(valid, &spec) == 0, "parse_mount_spec must succeed");
-	must(spec.flags == MS_RDONLY, "only known option ro must be applied");
+	must(spec.flags == (MS_NOSUID | MS_NODEV), "known mount flags must be applied");
+	must(spec.data != NULL, "filesystem data must be retained");
+	must(strcmp(spec.data, "size=70%,mode=0755") == 0,
+	     "filesystem data must retain its original order");
 }
 
 static void test_parse_mount_spec_invalid(void) {
@@ -63,6 +69,6 @@ void test_mount(void) {
 	test_parse_mount_spec_basic_ok();
 	test_parse_mount_spec_rw_and_flags();
 	test_parse_mount_spec_no_options();
-	test_parse_mount_spec_unknown_option_ignored();
+	test_parse_mount_spec_preserves_filesystem_data();
 	test_parse_mount_spec_invalid();
 }

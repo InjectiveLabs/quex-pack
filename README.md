@@ -62,10 +62,13 @@ Init arguments:
       Make a filesystem on the device if there is none. Currently only ext4 is supported.
       Example: mkfs=/dev/vda:ext4:metadata_csum,64bit,extent,huge_file,dir_index
 
-    mount=<source>:<target>:<fstype>:<flag1>,<flag2>,<flag3>,...
+    mount=<source>:<target>:<fstype>:<flag-or-filesystem-option1>,...
       Mount source to target.
       Supported flags: ro, rw, nosuid, noexec, sync, dirsync, mand, noatime, nodiratime, relatime, strictatime, lazytime.
       Example: mount=/dev/vdb:/mnt/storage:ext4:ro,noexec
+
+      Options recognized as mount flags are passed via mount(2) flags. Other
+      options, such as tmpfs size=70%, are passed as filesystem mount data.
 ```
 
 ## License

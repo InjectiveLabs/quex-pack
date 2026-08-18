@@ -72,6 +72,15 @@ jq --argjson nofile_limit "$QUEX_NOFILE_LIMIT" '
       }]
       else .
     end
+	| if (any(.mounts[]?; .destination == "/var/lib/injective-validator") | not)
+	    then .mounts += [{
+	      "destination": "/var/lib/injective-validator",
+	      "type":        "bind",
+	      "source":      "/mnt/validator-state",
+	      "options":     ["rbind","rw","nosuid","nodev","noexec"]
+	    }]
+	    else .
+	  end
   | if (any(.linux.devices[]?; .path == "/dev/tdx_guest") | not)
       then .linux.devices += [{
         "path":      "/dev/tdx_guest",
@@ -97,7 +106,7 @@ jq --argjson nofile_limit "$QUEX_NOFILE_LIMIT" '
 ' -c "$bundle/config.json" >"$bundle/config.json.new"
 mv "$bundle/config.json.new" "$bundle/config.json"
 rm "$bundle/umoci.json" "$bundle/"*.mtree
-mkdir -p "$bundle/rootfs/proc" "$bundle/rootfs/dev" "$bundle/rootfs/sys" "$bundle/rootfs/var/data" "$bundle/rootfs/mnt"
+mkdir -p "$bundle/rootfs/proc" "$bundle/rootfs/dev" "$bundle/rootfs/sys" "$bundle/rootfs/var/data" "$bundle/rootfs/mnt" "$bundle/rootfs/var/lib/injective-validator"
 find "$bundle" -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
 
 workload_dest=${QUEX_WORKLOAD_DESTINATION:-initramfs}

@@ -269,7 +269,7 @@ static int handle_disks(struct init_args *parameters, uint8_t secret_key[32]) {
 	for (ptrdiff_t i = 0; i < parameters->mount_specs_len; i++) {
 		err = mount(parameters->mount_specs[i].source, parameters->mount_specs[i].target,
 		            parameters->mount_specs[i].fstype, parameters->mount_specs[i].flags,
-		            NULL);
+		            parameters->mount_specs[i].data);
 		if (err) {
 			trace("mount %s failed: %s\n", parameters->mount_specs[i].target,
 			      strerror(errno));

@@ -8,6 +8,7 @@ struct mount_spec {
 	const char *target;
 	const char *fstype;
 	unsigned long flags;
+	const char *data;
 };
 
 int parse_mount_spec(char *input, struct mount_spec *out_spec);

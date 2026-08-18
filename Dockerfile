@@ -190,7 +190,7 @@ EOF
 
 # Create directories and copy shared libraries
 RUN <<EOF
-for dirname in proc sys mnt/bundle mnt/storage var/data usr/lib/x86_64-linux-gnu; do
+for dirname in proc sys mnt/bundle mnt/storage mnt/validator-state var/data usr/lib/x86_64-linux-gnu; do
   mkdir -p ${ROOTFS_DIR}/${dirname}
 done
 cp -a /bin ${ROOTFS_DIR}/
