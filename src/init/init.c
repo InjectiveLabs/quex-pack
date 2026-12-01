@@ -6,6 +6,7 @@
 #include "key.h"
 #include "mkfs.h"
 #include "mount.h"
+#include "route.h"
 #include "utils.h"
 #include <errno.h>
 #include <mbedtls/entropy.h>
@@ -382,6 +383,12 @@ static int init(int argc, char *argv[]) {
 	err = mount_default_fs();
 	if (err) {
 		trace("mount_default_fs failed: %d\n", err);
+		goto cleanup;
+	}
+
+	err = route_subnet_via_gateway();
+	if (err) {
+		trace("route_subnet_via_gateway failed: %d\n", err);
 		goto cleanup;
 	}
 

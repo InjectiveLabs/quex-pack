@@ -14,6 +14,7 @@ void test_mkfs(void);
 void test_mount(void);
 void test_quote(void);
 void test_report(void);
+void test_route(void);
 void test_utils(void);
 
 int main(void) {
@@ -25,6 +26,7 @@ int main(void) {
 	test_mount();
 	test_quote();
 	test_report();
+	test_route();
 	test_utils();
 
 	printf("Passed: %d, Failed: %d\n", passed_count, failed_count);

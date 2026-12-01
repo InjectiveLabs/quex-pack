@@ -40,7 +40,7 @@ VENDOR_DOWNLOADS_DIR := $(VENDOR_DIR)/downloads
 VENDOR_SRC_DIR := $(VENDOR_DIR)/src
 VENDOR_OUT_DIR := $(VENDOR_DIR)/build
 
-MODULE_SRCS := key.c report.c quote.c der.c ec.c args.c integrity_crypt.c mount.c mkfs.c dm.c utils.c
+MODULE_SRCS := key.c report.c quote.c der.c ec.c args.c integrity_crypt.c mount.c mkfs.c dm.c route.c utils.c
 MODULE_OBJS := $(MODULE_SRCS:.c=.o)
 MODULE_DEPS := $(MODULE_SRCS:.c=.d)
 
@@ -49,7 +49,7 @@ OBJS := $(SRCS:.c=.o)
 DEPS := $(SRCS:.c=.d)
 OUT := init
 
-TEST_SRCS := test.c der_test.c ec_test.c integrity_crypt_test.c key_test.c mkfs_test.c mount_test.c quote_test.c report_test.c utils_test.c mock_tdx.c mock_network.c test_utils.c
+TEST_SRCS := test.c der_test.c ec_test.c integrity_crypt_test.c key_test.c mkfs_test.c mount_test.c quote_test.c report_test.c route_test.c utils_test.c mock_tdx.c mock_network.c test_utils.c
 TEST_OBJS := $(TEST_SRCS:.c=.o)
 TEST_DEPS := $(TEST_SRCS:.c=.d)
 TEST_OUT := test.bin

@@ -43,6 +43,7 @@ ssize_t mock_network_send(struct network_data *data, const void *buf, size_t len
 
 void mock_network_reset(struct network_data *data) {
 	free(data->buf);
+	data->buf = NULL;
 	data->len = 0;
 	data->read_len = 0;
 }
