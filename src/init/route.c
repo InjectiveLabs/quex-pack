@@ -2,7 +2,7 @@
 #include "route.h"
 #include "utils.h"
 #include <arpa/inet.h>
-#include <errno.h>
+#include <errno.h> // IWYU pragma: keep
 #include <linux/netlink.h>
 #include <linux/rtnetlink.h>
 #include <stdbool.h>
@@ -13,7 +13,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#define MAX_SUBNETS 8
+enum { MAX_SUBNETS = 8 };
 
 struct route {
 	uint32_t dst;
@@ -42,25 +42,23 @@ struct route_request {
 
 static size_t aligned(size_t len) { return (len + 3U) & ~(size_t)3U; }
 
-static uint32_t prefix_mask(uint8_t len) {
-	return len == 0 ? 0 : htonl(UINT32_MAX << (32U - len));
-}
+static uint32_t prefix_mask(uint8_t len) { return len == 0 ? 0 : htonl(UINT32_MAX << (32U - len)); }
 
 static bool in_subnet(uint32_t addr, const struct route *subnet) {
 	return ((addr ^ subnet->dst) & prefix_mask(subnet->dst_len)) == 0;
 }
 
 static int parse_route(const uint8_t *payload, size_t len, struct routes *out) {
-	struct rtmsg rt;
-	if (len < sizeof rt) {
+	struct rtmsg rtm;
+	if (len < sizeof rtm) {
 		return -1;
 	}
-	memcpy(&rt, payload, sizeof rt);
+	memcpy(&rtm, payload, sizeof rtm);
 
-	struct route route = {.dst_len = rt.rtm_dst_len};
-	uint32_t table = rt.rtm_table;
+	struct route route = {.dst_len = rtm.rtm_dst_len};
+	uint32_t table = rtm.rtm_table;
 	bool via_gateway = false;
-	for (size_t off = aligned(sizeof rt); off < len;) {
+	for (size_t off = aligned(sizeof rtm); off < len;) {
 		struct rtattr attr;
 		if (len - off < sizeof attr) {
 			return -1;
@@ -92,13 +90,13 @@ static int parse_route(const uint8_t *payload, size_t len, struct routes *out) {
 		off += aligned(attr.rta_len);
 	}
 
-	if (rt.rtm_family != AF_INET || table != RT_TABLE_MAIN || rt.rtm_type != RTN_UNICAST) {
+	if (rtm.rtm_family != AF_INET || table != RT_TABLE_MAIN || rtm.rtm_type != RTN_UNICAST) {
 		return 0;
 	}
 	if (via_gateway && route.dst_len == 0 && !out->has_gateway) {
 		out->gateway = route;
 		out->has_gateway = true;
-	} else if (!via_gateway && rt.rtm_scope == RT_SCOPE_LINK && route.dst_len < 32) {
+	} else if (!via_gateway && rtm.rtm_scope == RT_SCOPE_LINK && route.dst_len < 32) {
 		if (out->subnets_len == MAX_SUBNETS) {
 			trace("Too many attached subnets\n");
 			return -1;
@@ -188,9 +186,9 @@ static int dump_routes(struct reader *reader, struct routes *out) {
 static int replace_route(struct reader *reader, const struct route *route) {
 	bool via_gateway = route->gateway != 0;
 	struct route_request request = {
-	    .header = {.nlmsg_len = (uint32_t)(via_gateway
-	                                           ? sizeof request
-	                                           : offsetof(struct route_request, gateway_attr)),
+	    .header = {.nlmsg_len =
+	                   (uint32_t)(via_gateway ? sizeof request
+	                                          : offsetof(struct route_request, gateway_attr)),
 	               .nlmsg_type = RTM_NEWROUTE,
 	               .nlmsg_flags = NLM_F_REQUEST | NLM_F_ACK | NLM_F_CREATE | NLM_F_REPLACE},
 	    .route = {.rtm_family = AF_INET,

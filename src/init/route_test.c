@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-#include "route.h"
 #include "mock_network.h"
+#include "route.h"
 #include "test.h"
 #include <arpa/inet.h>
 #include <errno.h>
@@ -8,7 +8,6 @@
 #include <linux/rtnetlink.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <string.h>
 #include <sys/socket.h>
 
 void test_route(void);
